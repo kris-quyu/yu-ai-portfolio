@@ -262,6 +262,8 @@ describe('PointerIntro', () => {
     act(() => observer.emit(section, true));
     expect(requestAnimationFrame).toHaveBeenCalledTimes(2);
     animationFrames[1]?.(100);
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(2);
+    fireEvent.pointerMove(section, { clientX: 750, clientY: 200 });
     expect(requestAnimationFrame).toHaveBeenCalledTimes(3);
 
     unmount();

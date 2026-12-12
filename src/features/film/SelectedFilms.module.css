@@ -122,6 +122,16 @@
   .overlay { padding: 0.5rem; }
   .dialog { max-height: calc(100svh - 1rem); }
 }
+.featured .filmCopy h3 { font-size: clamp(2rem, 3.8vw, 4rem); text-wrap: balance; overflow-wrap: anywhere; }
+.film h3 span { font-size: 1rem; line-height: 1.5; }
+.featured .filmCopy h3 span { font-size: clamp(1.15rem, 1.65vw, 1.65rem); }
+.film .summary, .process li p { font-size: 1rem; }
+.film .delivery, .film .disclosure, .film .role, .process summary { font-size: 0.875rem; }
+.film .focus, .film .tags, .watch, .topline { font-size: 0.75rem; }
+.featured .caseLink { margin-top: 0.5rem; }
+.dialog[data-format='landscape'] { overflow-y: auto; }
+.dialog[data-format='landscape'] .player { flex: none; }
+.dialogFooter p { line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) {
   .poster video { transition: none; }
   .poster:hover video { transform: none; }

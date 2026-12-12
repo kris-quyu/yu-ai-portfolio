@@ -1,10 +1,16 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { siteContent } from '../../content/siteContent';
+import { resolveMediaUrl } from '../../lib/media';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { getIntroTransform } from './introMath';
 import styles from './PointerIntro.module.css';
 
 const EASING_FACTOR = 0.12;
+const highlights = [
+  ['enjitang', '恩济堂', '品牌短片', 'selected/enjitang.webp'],
+  ['oes', 'OES 砂锅', '信息流广告', 'selected/oes-excerpt.webp'],
+  ['project-04', '金梦湾', '水质监测系统', 'projects/project-04/water-monitoring-dashboard.webp'],
+] as const;
 const MOBILE_BREAKPOINT = 720;
 const MOBILE_DRIFT_X = 30;
 const MOBILE_DRIFT_Y = 18;
@@ -48,6 +54,7 @@ export function PointerIntro() {
   const renderedRef = useRef<Point>({ x: 0, y: 0 });
   const activePointerRef = useRef<number | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const wake = useRef<() => void>(() => {});
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -141,8 +148,14 @@ export function PointerIntro() {
         `${formatNumber(transform.normalizedY * 8)}px`,
       );
 
-      scheduleFrame();
+      if (isMobile || dimensionsChanged ||
+          Math.hypot(targetRef.current.x - renderedRef.current.x, targetRef.current.y - renderedRef.current.y) > 0.1) {
+        scheduleFrame();
+      }
     };
+
+    wake.current = scheduleFrame;
+    window.addEventListener('resize', scheduleFrame);
 
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver((entries) => {
@@ -163,6 +176,8 @@ export function PointerIntro() {
     scheduleFrame();
 
     return () => {
+      window.removeEventListener('resize', scheduleFrame);
+      wake.current = () => {};
       observer?.disconnect();
       if (animationFrameRef.current !== null) {
         cancelAnimationFrame(animationFrameRef.current);
@@ -189,6 +204,7 @@ export function PointerIntro() {
     };
     targetRef.current = point;
     setTargetVariables(section, point);
+    wake.current();
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLElement>) => {
@@ -228,10 +244,23 @@ export function PointerIntro() {
       </div>
 
       <div className={styles.content}>
-        <p className={styles.kicker}>QX / CREATIVE SIGNAL 001</p>
-        <div className={styles.meta}>
-          <a className={styles.workLink} href="#work">观看作品 / VIEW FILMS ↘</a>
-          <p className={styles.hint}>{siteContent.intro.hint}</p>
+        <div className={styles.top}>
+          <p className={styles.kicker}>杭州 · HANGZHOU</p>
+          <a className={styles.workLink} href="#work">观看作品 / VIEW FILMS</a>
+        </div>
+        <div className={styles.selections}>
+          <div className={styles.meta}>
+            <strong>代表作品 / SELECTED</strong>
+            <p className={styles.hint}>{siteContent.intro.hint}</p>
+          </div>
+          <div className={styles.strip}>
+            {highlights.map(([target, name, category, image]) => (
+              <a key={target} href={`#${target}`}>
+                <img src={resolveMediaUrl(`media/${image}`)} alt="" decoding="async" />
+                <span><strong>{name}</strong><small>{category}</small></span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -241,8 +270,9 @@ export function PointerIntro() {
             {siteContent.intro.title}
           </h1>
           <div className={styles.annotationGroup}>
-            <p className={styles.annotation}>{siteContent.intro.annotation}</p>
             <p className={styles.annotationZh}>{siteContent.intro.annotationZh}</p>
+            <p className={styles.annotation}>{siteContent.intro.annotation}</p>
+            <p className={styles.pitch}>从脚本、分镜到 AI 生成与剪辑，独立交付品牌视频。</p>
           </div>
         </div>
       </div>

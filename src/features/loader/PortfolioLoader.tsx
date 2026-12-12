@@ -142,8 +142,8 @@ export function PortfolioLoader({
     let revealTimeout: number | undefined;
     setPercent(0);
     void loadPortfolio({
-      minimumMs: 1200,
-      maximumMs: 6000,
+      minimumMs: 600,
+      maximumMs: 3000,
       onProgress: setPercent,
       loadCritical,
       signal: controller.signal,

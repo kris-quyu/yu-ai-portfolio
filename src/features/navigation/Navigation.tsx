@@ -50,7 +50,7 @@ export function Navigation() {
         ))}
       </nav>
       <span className={styles.status} aria-label="当前可联系">
-        SYSTEM ONLINE
+        杭州 · 开放求职
       </span>
     </header>
   );

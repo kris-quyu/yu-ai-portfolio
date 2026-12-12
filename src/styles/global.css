@@ -38,6 +38,7 @@ body {
 }
 
 main {
+  --muted: color-mix(in srgb, var(--muted-sage) 68%, var(--ivory));
   overflow: clip;
 }
 
@@ -55,6 +56,10 @@ a {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
+}
+
+@media (max-width: 720px) {
+  html { scroll-padding-top: 8.25rem; }
 }
 
 @media (max-width: 390px) {

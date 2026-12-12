@@ -11,7 +11,8 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  min-height: calc(100vh - 4.5rem);
+  min-height: 44rem;
+  height: calc(100vh - 4.5rem);
   overflow: hidden;
   padding: clamp(1.25rem, 4vw, 4rem) var(--page-gutter);
   color: var(--forest);
@@ -103,6 +104,7 @@
 }
 
 .content {
+  pointer-events: none;
   position: relative;
   z-index: 4;
   display: grid;
@@ -130,18 +132,23 @@
 }
 
 .workLink {
+  pointer-events: auto;
+  padding: 0.75rem 1.25rem;
+  background: var(--forest);
+  border-radius: 9rem;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   width: fit-content;
   min-height: 2.75rem;
-  color: var(--forest);
+  color: var(--ivory);
   text-underline-offset: 0.5rem;
 }
 
 .titleStage {
   position: absolute;
   z-index: 1;
-  inset: 0;
+  inset: 0 0 27%;
   display: grid;
   place-items: center;
   min-width: 0;
@@ -181,9 +188,9 @@
 }
 
 .annotation {
-  margin: 0;
+  margin: 0.55rem 0 0;
   color: color-mix(in srgb, var(--forest) 76%, var(--muted-sage));
-  font-size: clamp(0.62rem, 1.1vw, 0.76rem);
+  font-size: clamp(0.75rem, 1.1vw, 0.875rem);
   font-weight: 760;
   letter-spacing: 0.14em;
   line-height: 1.4;
@@ -192,7 +199,7 @@
 .annotationZh {
   margin: 0.35rem 0 0;
   color: color-mix(in srgb, var(--forest) 76%, var(--muted-sage));
-  font-size: clamp(0.68rem, 1.2vw, 0.86rem);
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
   font-weight: 650;
   letter-spacing: 0.04em;
   line-height: 1.4;
@@ -201,9 +208,9 @@
 .meta {
   display: flex;
   align-items: flex-end;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 2rem;
-  margin-top: 2rem;
+  margin-bottom: 0.8rem;
 }
 
 .meta p {
@@ -245,7 +252,7 @@
 
 .chineseTitleStage {
   position: absolute;
-  inset: 0;
+  inset: 0 0 27%;
   display: grid;
   place-items: center;
   min-width: 0;
@@ -264,10 +271,58 @@
   white-space: nowrap;
 }
 
+.top { display: flex; align-items: center; justify-content: space-between; }
+.kicker { border: none; padding: 0; background: none; }
+.workLink:hover { background: var(--pine); color: var(--acid); }
+.pitch { margin: 0.85rem auto 0; line-height: 1.6; font-size: 1rem; }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(0.5rem, 1.5vw, 1.5rem); }
+.strip a {
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  align-items: end;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  background: var(--forest);
+  color: white;
+  text-decoration: none;
+  min-height: clamp(7.5rem, 18vh, 13rem);
+  padding: clamp(0.8rem, 1.5vw, 1.5rem);
+}
+.strip img, .strip a::after {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;
+}
+.strip a::after { content: ''; background: linear-gradient(0deg, rgb(2 12 8 / 92%), transparent 95%); }
+.strip span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.8rem; }
+.strip strong { font-size: 1.125rem; }
+.strip small { font-size: 0.875rem; }
+.strip a:hover strong { color: var(--acid); }
+.content a:focus-visible { outline: 3px solid var(--pine); outline-offset: 3px; }
+.intro:not(:hover), .intro:has(a:hover) { --reveal-limit: 0%; }
+/* Both reveal layers stop before the role and caption. */
+.intro { --reveal-edge: calc(36.5% + clamp(1.5rem, 4.3vw, 4.25rem)); }
+.intro .circle {
+  inset: 0;
+  width: 100%;
+  aspect-ratio: auto;
+  transform: none;
+  border-radius: 0;
+  clip-path: circle(calc(var(--intro-circle-size) / 2) at var(--intro-circle-x) var(--intro-circle-y));
+  will-change: clip-path;
+}
+.circle, .chineseMask {
+  mask-image: linear-gradient(black var(--reveal-limit, var(--reveal-edge)), transparent calc(var(--reveal-limit, var(--reveal-edge)) + 0.65rem));
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .intro { --reveal-limit: 0%; }
+  .intro:active:not(:has(a:active)) { --reveal-limit: var(--reveal-edge); }
+}
 @media (max-width: 720px) {
   .intro {
     --intro-circle-size: clamp(10rem, 42vw, 13.75rem);
-    min-height: calc(100vh - 7.5rem);
+    min-height: 36rem;
+    height: calc(100svh - 7.5rem);
     padding-block: 1.2rem 1.5rem;
   }
 
@@ -278,9 +333,17 @@
   }
 
   .meta {
-    display: grid;
+    display: flex;
     gap: 0.8rem;
   }
+  .hint { display: none; }
+  .strip a { min-height: clamp(7.25rem, 18svh, 10rem); padding: 0.5rem; }
+  .strip span { display: grid; }
+  .strip small { font-size: 0.75rem; }
+  .kicker, .workLink { font-size: 0.75rem; letter-spacing: 0.04em; }
+  .workLink { padding-inline: 0.85rem; }
+  .pitch { max-width: 19em; text-wrap: balance; }
+  .annotationZh { letter-spacing: 0; text-wrap: balance; }
 
   .hint {
     max-width: 20rem;
@@ -291,7 +354,7 @@
 
 @media (max-width: 390px) {
   .intro {
-    min-height: calc(100vh - 7.25rem);
+    min-height: 37rem;
     padding-block: 1rem 1.25rem;
   }
 

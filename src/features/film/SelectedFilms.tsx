@@ -88,9 +88,9 @@ export function SelectedFilms() {
       <div className={styles.grid}>
         {selectedFilms.map((film, index) => (
           <article key={film.id} className={`${styles.film} ${film.client ? styles.featured : ''}`}
-            id={film.id === 'oes-excerpt' ? 'oes' : undefined} data-format={film.format}
+            id={film.id === 'oes-excerpt' ? 'oes' : film.id} data-format={film.format}
             aria-labelledby={`film-${film.id}-title`}
-            onMouseEnter={() => { if (!reducedMotion) setPreview(film.id); }}
+            onMouseEnter={() => { if (!reducedMotion && !active && window.matchMedia?.('(hover: hover)').matches) setPreview(film.id); }}
             onMouseLeave={() => setPreview(null)}>
             <button type="button" className={styles.poster} aria-label={`播放 ${film.titleZh}`}
               aria-haspopup="dialog" onClick={(event) => {
@@ -106,7 +106,7 @@ export function SelectedFilms() {
                 poster={filmAsset(film, '.webp')} muted loop playsInline preload="none" aria-hidden="true"
                 onError={() => setPreview((current) => current === film.id ? null : current)} />
               <span className={styles.topline} aria-hidden="true"><span>0{index + 1} / {film.client ? 'BRAND FILM' : 'AI FILM'}</span><span>{film.duration}</span></span>
-              <span className={styles.play} aria-hidden="true">↗</span>
+              <span className={styles.play} aria-hidden="true">▶</span>
               <span className={styles.watch} aria-hidden="true">{film.excerpt ? '观看节选 / WATCH EXCERPT' : '观看成片 / WATCH FILM'}</span>
             </button>
             <div className={styles.filmCopy}>

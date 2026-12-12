@@ -33,7 +33,7 @@
 .brand,
 .link,
 .status {
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 760;
   letter-spacing: 0.13em;
   line-height: 1.2;
@@ -122,12 +122,12 @@
 
   .link {
     flex: 0 0 auto;
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     letter-spacing: 0.1em;
   }
 
   .status {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -146,7 +146,7 @@
   }
 
   .status {
-    font-size: 0.56rem;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
   }
 }

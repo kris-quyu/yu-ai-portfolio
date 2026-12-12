@@ -393,7 +393,7 @@ describe('complete portfolio integration', () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    await act(() => vi.advanceTimersByTimeAsync(6000));
+    await act(() => vi.advanceTimersByTimeAsync(3000));
     await act(async () => {
       await Promise.resolve();
       await Promise.resolve();
@@ -565,6 +565,16 @@ describe('complete portfolio integration', () => {
     expect(container.querySelectorAll('#project-02 [data-project-media-gallery="true"] img'))
       .toHaveLength(3);
     expect(container.querySelectorAll('#skills article')).toHaveLength(4);
+  });
+
+  it('links the opening stills directly to real cases without preloading movies', () => {
+    const { container } = render(<App />);
+    for (const id of ['enjitang', 'oes', 'project-04']) {
+      const link = container.querySelector(`#home a[href="#${id}"]`);
+      expect(link?.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/\.webp$/));
+      expect(container.querySelector(`#${id}`)).toBeInTheDocument();
+    }
+    expect(container.querySelector('#home video')).toBeNull();
   });
 
   it('omits rejected résumé, work-year, and invented performance claims', () => {
