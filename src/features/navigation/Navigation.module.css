@@ -30,6 +30,26 @@
   --navigation-status: var(--acid);
 }
 
+@keyframes readingProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .header::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--navigation-emphasis);
+      transform-origin: left;
+      animation: readingProgress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
 .brand,
 .link,
 .status {

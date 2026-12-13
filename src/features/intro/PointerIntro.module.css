@@ -108,6 +108,7 @@
   position: relative;
   z-index: 4;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: space-between;
   width: 100%;
   min-width: 0;
@@ -275,31 +276,8 @@
 .kicker { border: none; padding: 0; background: none; }
 .workLink:hover { background: var(--pine); color: var(--acid); }
 .pitch { margin: 0.85rem auto 0; line-height: 1.6; font-size: 1rem; }
-.strip { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(0.5rem, 1.5vw, 1.5rem); }
-.strip a {
-  pointer-events: auto;
-  position: relative;
-  display: grid;
-  align-items: end;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 0.65rem;
-  background: var(--forest);
-  color: white;
-  text-decoration: none;
-  min-height: clamp(7.5rem, 18vh, 13rem);
-  padding: clamp(0.8rem, 1.5vw, 1.5rem);
-}
-.strip img, .strip a::after {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;
-}
-.strip a::after { content: ''; background: linear-gradient(0deg, rgb(2 12 8 / 92%), transparent 95%); }
-.strip span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.8rem; }
-.strip strong { font-size: 1.125rem; }
-.strip small { font-size: 0.875rem; }
-.strip a:hover strong { color: var(--acid); }
 .content a:focus-visible { outline: 3px solid var(--pine); outline-offset: 3px; }
-.intro:not(:hover), .intro:has(a:hover) { --reveal-limit: 0%; }
+.intro:not(:hover), .intro:has(:is(a, button):hover) { --reveal-limit: 0%; }
 /* Both reveal layers stop before the role and caption. */
 .intro { --reveal-edge: calc(36.5% + clamp(1.5rem, 4.3vw, 4.25rem)); }
 .intro .circle {
@@ -316,7 +294,7 @@
 }
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .intro { --reveal-limit: 0%; }
-  .intro:active:not(:has(a:active)) { --reveal-limit: var(--reveal-edge); }
+  .intro:active:not(:has(:is(a, button):active)) { --reveal-limit: var(--reveal-edge); }
 }
 @media (max-width: 720px) {
   .intro {
@@ -336,10 +314,7 @@
     display: flex;
     gap: 0.8rem;
   }
-  .hint { display: none; }
-  .strip a { min-height: clamp(7.25rem, 18svh, 10rem); padding: 0.5rem; }
-  .strip span { display: grid; }
-  .strip small { font-size: 0.75rem; }
+  .meta { font-size: 0.72rem; letter-spacing: 0.04em; }
   .kicker, .workLink { font-size: 0.75rem; letter-spacing: 0.04em; }
   .workLink { padding-inline: 0.85rem; }
   .pitch { max-width: 19em; text-wrap: balance; }

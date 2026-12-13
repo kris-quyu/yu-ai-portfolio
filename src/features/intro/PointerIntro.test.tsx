@@ -68,7 +68,7 @@ describe('PointerIntro', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('AIGC 内容制作 · AI 工作流 · 企业数字化应用')).toBeInTheDocument();
     expect(screen.queryByText('AI CONTENT CREATOR / HANGZHOU')).not.toBeInTheDocument();
-    expect(screen.getByText('移动鼠标探索 · 向下滚动查看更多')).toBeInTheDocument();
+    expect(screen.getByText('横移预览 · 点击播放')).toBeInTheDocument();
   });
 
   it('exposes the visible Chinese reveal to accessibility APIs', () => {
@@ -155,6 +155,48 @@ describe('PointerIntro', () => {
       '--intro-pointer-x': '900px',
       '--intro-pointer-y': '100px',
     });
+  });
+
+  it('scrubs only the active public film without tilting the headline or downloading a video', () => {
+    const { container } = render(<PointerIntro />);
+    const button = screen.getByRole('button', { name: '播放OES 砂锅广告节选' });
+    button.getBoundingClientRect = () => new DOMRect(50, 0, 300, 120);
+    fireEvent.pointerMove(button, { isPrimary: true, pointerType: 'mouse', clientX: 200 });
+    expect(button).toHaveTextContent('00:10');
+    expect(button.innerHTML).toContain('oes-excerpt-strip.webp');
+    expect(container.innerHTML).not.toContain('enjitang-strip.webp');
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('#home')).toHaveStyle({ '--intro-pointer-x': '500px' });
+    fireEvent.pointerMove(button, { isPrimary: true, pointerType: 'mouse', clientX: 370 });
+    expect(button).toHaveTextContent('00:20');
+    fireEvent.pointerLeave(button);
+    expect(button.innerHTML).not.toContain('-strip.webp');
+    expect(button).toHaveTextContent('00:21');
+  });
+
+  it('ignores the click after a horizontal drag, allows a new tap and leaves vertical scroll alone', () => {
+    const open = vi.fn();
+    render(<PointerIntro onOpenFilm={open} />);
+    const button = screen.getByRole('button', { name: '播放恩济堂品牌短片' });
+    button.getBoundingClientRect = () => new DOMRect(0, 0, 100, 120);
+    button.setPointerCapture = vi.fn();
+    const touch = { pointerType: 'touch', isPrimary: true, pointerId: 6, clientX: 12, clientY: 35 };
+    fireEvent.pointerDown(button, touch);
+    expect(fireEvent.pointerMove(button, { ...touch, clientY: 80 })).toBe(true);
+    expect(button.setPointerCapture).not.toHaveBeenCalled();
+    expect(button.innerHTML).not.toContain('-strip.webp');
+    fireEvent.pointerCancel(button, touch);
+    fireEvent.pointerDown(button, touch);
+    fireEvent.pointerMove(button, { ...touch, clientX: 75 });
+    expect(button.setPointerCapture).toHaveBeenCalledWith(6);
+    expect(button).toHaveTextContent('00:18');
+    fireEvent.pointerUp(button, touch);
+    fireEvent.click(button, { detail: 1 });
+    expect(open).not.toHaveBeenCalled();
+    fireEvent.pointerDown(button, touch);
+    fireEvent.pointerUp(button, touch);
+    fireEvent.click(button, { detail: 1 });
+    expect(open).toHaveBeenCalledWith('enjitang', button);
   });
 
   it('eases the rendered transform toward the target by one 0.12 step per frame', () => {
@@ -275,6 +317,10 @@ describe('PointerIntro', () => {
 
     const { container } = render(<PointerIntro />);
     const section = container.querySelector('#home')!;
+    const film = screen.getByRole('button', { name: '播放恩济堂品牌短片' });
+    film.getBoundingClientRect = () => new DOMRect(0, 0, 300, 120);
+    fireEvent.pointerMove(film, { isPrimary: true, pointerType: 'mouse', clientX: 35 });
+    expect(film.innerHTML).not.toContain('-strip.webp');
 
     fireEvent.pointerMove(section, { clientX: 1000, clientY: 0 });
 

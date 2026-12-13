@@ -1,8 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AboutSection } from './features/about/AboutSection';
 import { HeroScrollSequence } from './features/hero/HeroScrollSequence';
 import { FeaturedFilm } from './features/film/FeaturedFilm';
-import { SelectedFilms } from './features/film/SelectedFilms';
+import { SelectedFilms, type FilmControls } from './features/film/SelectedFilms';
 import { Navigation } from './features/navigation/Navigation';
 import { ProjectFlow } from './features/projects/ProjectFlow';
 import { ProjectIndex } from './features/projects/ProjectIndex';
@@ -15,6 +15,7 @@ import type { PortfolioLoadResult } from './features/loader/loadPortfolio';
 import { PointerIntro } from './features/intro/PointerIntro';
 
 export default function App() {
+  const films = useRef<FilmControls>(null);
   const [portfolioReadiness, setPortfolioReadiness] = useState<
     PortfolioLoadResult | 'loading'
   >('loading');
@@ -28,15 +29,15 @@ export default function App() {
       <PortfolioLoader onSettled={handlePortfolioSettled} />
       <Navigation />
       <main>
-        <PointerIntro />
-        <SelectedFilms />
+        <PointerIntro onOpenFilm={(id, trigger) => films.current?.open(id, trigger)} />
+        <SelectedFilms ref={films} />
         <EnterpriseProject />
         <HeroScrollSequence sequenceState={portfolioReadiness} />
         <AboutSection />
         <ProjectIndex />
         <FeaturedFilm />
         <WorkflowProof />
-        <ProjectFlow />
+        <ProjectFlow onPlayShot={(trigger, seconds) => films.current?.open('oes-excerpt', trigger, seconds)} />
         <CapabilityGrid />
         <ContactSection />
       </main>

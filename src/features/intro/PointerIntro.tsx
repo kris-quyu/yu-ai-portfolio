@@ -1,16 +1,11 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { siteContent } from '../../content/siteContent';
-import { resolveMediaUrl } from '../../lib/media';
+import { HighlightStrip, type OpenFilm } from './HighlightStrip';
 import { useReducedMotion } from '../../lib/useReducedMotion';
 import { getIntroTransform } from './introMath';
 import styles from './PointerIntro.module.css';
 
 const EASING_FACTOR = 0.12;
-const highlights = [
-  ['enjitang', '恩济堂', '品牌短片', 'selected/enjitang.webp'],
-  ['oes', 'OES 砂锅', '信息流广告', 'selected/oes-excerpt.webp'],
-  ['project-04', '金梦湾', '水质监测系统', 'projects/project-04/water-monitoring-dashboard.webp'],
-] as const;
 const MOBILE_BREAKPOINT = 720;
 const MOBILE_DRIFT_X = 30;
 const MOBILE_DRIFT_Y = 18;
@@ -48,7 +43,7 @@ function setTargetVariables(section: HTMLElement, point: Point) {
   section.style.setProperty('--intro-pointer-y', `${formatNumber(point.y)}px`);
 }
 
-export function PointerIntro() {
+export function PointerIntro({ onOpenFilm }: { onOpenFilm?: OpenFilm }) {
   const sectionRef = useRef<HTMLElement>(null);
   const targetRef = useRef<Point>({ x: 0, y: 0 });
   const renderedRef = useRef<Point>({ x: 0, y: 0 });
@@ -251,16 +246,9 @@ export function PointerIntro() {
         <div className={styles.selections}>
           <div className={styles.meta}>
             <strong>代表作品 / SELECTED</strong>
-            <p className={styles.hint}>{siteContent.intro.hint}</p>
+            <p className={styles.hint}>{reducedMotion ? '点击封面播放' : siteContent.intro.hint}</p>
           </div>
-          <div className={styles.strip}>
-            {highlights.map(([target, name, category, image]) => (
-              <a key={target} href={`#${target}`}>
-                <img src={resolveMediaUrl(`media/${image}`)} alt="" decoding="async" />
-                <span><strong>{name}</strong><small>{category}</small></span>
-              </a>
-            ))}
-          </div>
+          <HighlightStrip onOpenFilm={onOpenFilm} reducedMotion={reducedMotion} />
         </div>
       </div>
 

@@ -115,7 +115,7 @@ export const siteContent: SiteContent = {
     reveal: '你好，我是宇',
     annotation: 'AIGC CONTENT & DIGITAL APPLICATIONS',
     annotationZh: 'AIGC 内容制作 · AI 工作流 · 企业数字化应用',
-    hint: '移动鼠标探索 · 向下滚动查看更多',
+    hint: '横移预览 · 点击播放',
   },
   navigation: [
     { id: 'home', label: 'HOME' },

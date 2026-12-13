@@ -39,6 +39,8 @@
 
 .card {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   border-radius: var(--radius-lg);
   perspective: 75rem;
@@ -87,7 +89,8 @@
 
 .cardInner {
   position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 30rem;
   transform-style: preserve-3d;
   backface-visibility: hidden;
@@ -105,12 +108,11 @@
 
 .front,
 .back {
-  position: absolute;
-  inset: 0;
+  /* Let the taller bilingual face size the card before and after the flip. */
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  min-height: 100%;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border-radius: var(--radius-lg);
   backface-visibility: hidden;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { selectedFilms, type SelectedFilm } from '../../content/selectedFilms';
 import { resolveMediaUrl } from '../../lib/media';
@@ -8,8 +8,12 @@ import styles from './SelectedFilms.module.css';
 const filmAsset = (film: SelectedFilm, suffix: string) =>
   resolveMediaUrl(`media/selected/${film.id}${suffix}`);
 
-export function SelectedFilms() {
+export type FilmControls = { open: (id: string, trigger: HTMLElement, startAt?: number) => void };
+
+export function SelectedFilms({ ref }: { ref?: Ref<FilmControls> }) {
   const [active, setActive] = useState<SelectedFilm | null>(null);
+  const [startAt, setStartAt] = useState(0);
+  const isOpen = active !== null;
   const [preview, setPreview] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -17,12 +21,49 @@ export function SelectedFilms() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const playerRef = useRef<HTMLVideoElement>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
   const previews = useRef(new Map<string, HTMLVideoElement>());
   const close = useCallback(() => {
     playerRef.current?.pause();
     setActive(null);
   }, []);
+
+  const selectFilm = useCallback((film: SelectedFilm, seconds = 0) => {
+    playerRef.current?.pause();
+    setStartAt(seconds);
+    setPreview(null);
+    setReady(false);
+    setFailed(false);
+    setActive(film);
+  }, []);
+
+  const open = useCallback((id: string, trigger: HTMLElement, seconds?: number) => {
+    const film = selectedFilms.find((item) => item.id === id);
+    if (!film) return;
+    triggerRef.current = trigger;
+    selectFilm(film, seconds);
+  }, [selectFilm]);
+  useImperativeHandle(ref, () => ({ open }), [open]);
+
+  const step = useCallback((offset: number) => {
+    if (!active) return;
+    const count = selectedFilms.length;
+    selectFilm(selectedFilms[(selectedFilms.indexOf(active) + offset + count) % count]);
+  }, [active, selectFilm]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const navigate = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+          event.shiftKey || document.fullscreenElement || event.target instanceof HTMLVideoElement ||
+          document.activeElement === playerRef.current) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      if (!event.repeat) step(event.key === 'ArrowLeft' ? -1 : 1);
+    };
+    window.addEventListener('keydown', navigate);
+    return () => window.removeEventListener('keydown', navigate);
+  }, [isOpen, step]);
 
   useEffect(() => {
     previews.current.forEach((video, id) => {
@@ -35,7 +76,7 @@ export function SelectedFilms() {
   }, [preview, active, reducedMotion]);
 
   useEffect(() => {
-    if (!active) return;
+    if (!isOpen) return;
     const previousOverflow = document.body.style.overflow;
     const siblings = [...document.body.children]
       .filter((item): item is HTMLElement => item instanceof HTMLElement && item !== overlayRef.current)
@@ -69,9 +110,9 @@ export function SelectedFilms() {
       document.body.style.overflow = previousOverflow;
       siblings.forEach(({ item, wasInert }) => { if (!wasInert) item.removeAttribute('inert'); });
       window.removeEventListener('keydown', onKeyDown);
-      triggerRef.current?.focus();
+      triggerRef.current?.focus({ preventScroll: true });
     };
-  }, [active, close]);
+  }, [isOpen, close]);
 
   return (
     <section id="work" className={styles.section} aria-labelledby="selected-films-title">
@@ -93,13 +134,7 @@ export function SelectedFilms() {
             onMouseEnter={() => { if (!reducedMotion && !active && window.matchMedia?.('(hover: hover)').matches) setPreview(film.id); }}
             onMouseLeave={() => setPreview(null)}>
             <button type="button" className={styles.poster} aria-label={`播放 ${film.titleZh}`}
-              aria-haspopup="dialog" onClick={(event) => {
-                triggerRef.current = event.currentTarget;
-                setPreview(null);
-                setReady(false);
-                setFailed(false);
-                setActive(film);
-              }}>
+              aria-haspopup="dialog" onClick={(event) => open(film.id, event.currentTarget)}>
               <video ref={(video) => { if (video) previews.current.set(film.id, video); else previews.current.delete(film.id); }}
                 data-film-preview={film.id}
                 src={preview === film.id && !active && !reducedMotion ? filmAsset(film, '-preview.mp4') : undefined}
@@ -121,6 +156,7 @@ export function SelectedFilms() {
                 <summary>制作过程 / PRODUCTION PROCESS ↘</summary>
                 <ol>{film.process.map((step) => <li key={step.title}><h4>{step.title}</h4><p>{step.description}</p></li>)}</ol>
               </details>}
+              {film.id === 'oes-excerpt' && <a className={styles.caseLink} href="#oes-workflow">按制作步骤看镜头 / SHOT BREAKDOWN</a>}
               {film.excerpt && <a className={styles.caseLink} href="#contact">微信联系 · 了解完整案例 / CONTACT VIA WECHAT ↗</a>}
             </div>
           </article>
@@ -133,19 +169,47 @@ export function SelectedFilms() {
         }}>
           <div className={styles.dialog} data-format={active.format} role="dialog" aria-modal="true" aria-labelledby="selected-film-dialog-title">
             <header className={styles.dialogHeader}>
-              <div><p>{active.title}</p><h2 id="selected-film-dialog-title">{active.titleZh}</h2>{active.delivery && <p>{active.delivery}</p>}</div>
-              <button ref={closeRef} type="button" onClick={close} aria-label="关闭视频">关闭 / CLOSE ×</button>
+              <div aria-live="polite" aria-atomic="true">
+                <p>{String(selectedFilms.indexOf(active) + 1).padStart(2, '0')} / {String(selectedFilms.length).padStart(2, '0')} · {active.title}</p>
+                <h2 id="selected-film-dialog-title">{active.titleZh}</h2>
+              </div>
+              <button ref={closeRef} type="button" onClick={close} aria-label="关闭视频">×</button>
             </header>
-            {!failed && <video ref={playerRef} className={styles.player}
-              src={filmAsset(active, '.mp4')} poster={filmAsset(active, '.webp')}
-              aria-label={`${active.titleZh} ${active.excerpt ? '公开节选' : '完整视频'}`} controls autoPlay playsInline preload="metadata"
-              onLoadedData={() => setReady(true)} onCanPlay={() => setReady(true)}
-              onWaiting={() => setReady(false)} onError={() => { setFailed(true); setReady(false); }} />}
+            <div key={active.id} className={styles.stage}>
+              <img alt="" className={styles.ambient} src={filmAsset(active, '.webp')} />
+              {failed ? <img className={styles.player} alt="" src={filmAsset(active, '.webp')} /> :
+                <video ref={playerRef} className={styles.player}
+                  src={filmAsset(active, '.mp4') + (startAt ? `#t=${startAt}` : '')} poster={filmAsset(active, '.webp')}
+                  aria-label={`${active.titleZh} ${active.excerpt ? '公开节选' : '完整视频'}`} controls autoPlay playsInline preload="metadata"
+                  onLoadedData={() => setReady(true)} onCanPlay={() => setReady(true)}
+                  onWaiting={() => setReady(false)} onError={() => { setFailed(true); setReady(false); }} />}
+            </div>
+            <div className={styles.reel} role="group" aria-label="切换作品">
+              <button type="button" onClick={() => step(-1)} aria-label="上一部" aria-keyshortcuts="ArrowLeft">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2v14H5zM19 5 8 12l11 7z" /></svg>
+              </button>
+              <div className={styles.frames}>
+                {selectedFilms.map((film) => (
+                  <button key={film.id} type="button" aria-label={`切换至 ${film.titleZh}`}
+                    aria-current={active === film ? 'true' : undefined} title={film.titleZh}
+                    onClick={() => { if (film !== active) selectFilm(film); }}>
+                    <img alt="" src={filmAsset(film, '.webp')} />
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={() => step(1)} aria-label="下一部" aria-keyshortcuts="ArrowRight">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z" /></svg>
+              </button>
+            </div>
             <footer className={styles.dialogFooter}>
-              <p role="status">{failed ? '视频暂时无法播放，可直接打开视频文件。' : !ready ? '视频加载中，可稍候、直接打开或关闭返回。' : active.roleLabel ?? '独立完成 / CONCEPT · AI GENERATION · EDITING'}</p>
+              <div>
+                {active.delivery && <p className={styles.delivery}>{active.delivery}</p>}
+                <p role="status">{failed ? '视频暂时无法播放，可直接打开视频文件。' : !ready ? '视频加载中，可稍候、直接打开或关闭返回。' : active.roleLabel ?? '独立完成 / CONCEPT · AI GENERATION · EDITING'}</p>
+              </div>
+              <a href={filmAsset(active, '.mp4')} target="_blank" rel="noreferrer">{active.excerpt ? '打开节选 / OPEN EXCERPT' : '直接打开 / OPEN VIDEO'}</a>
               {active.disclosure && <p>{active.disclosure}</p>}
-              <a href={filmAsset(active, '.mp4')} target="_blank" rel="noreferrer">{active.excerpt ? '打开节选 / OPEN EXCERPT ↗' : '直接打开 / OPEN VIDEO ↗'}</a>
-              {active.excerpt && <a href="#contact" onClick={close}>微信联系 · 了解完整案例 ↗</a>}
+              {active.id === 'oes-excerpt' && <a href="#oes-workflow" onClick={close}>按制作步骤看镜头</a>}
+              {active.excerpt && <a href="#contact" onClick={close}>微信联系 · 了解完整案例</a>}
             </footer>
           </div>
         </div>, document.body,

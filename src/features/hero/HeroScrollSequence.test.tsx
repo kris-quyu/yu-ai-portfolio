@@ -409,7 +409,9 @@ describe('HeroScrollSequence', () => {
     const { unmount } = render(<HeroScrollSequence />);
     const canvas = await screen.findByLabelText('滚动控制的动画人物');
 
-    await waitFor(() => expect(scrollTrigger.create).toHaveBeenCalled());
+    // ScrollTrigger mounts before the async portrait frames start the render loop.
+    await waitFor(() => expect(requestAnimationFrame).toHaveBeenCalled());
+    expect(scrollTrigger.create).toHaveBeenCalled();
     expect(canvas).toHaveAttribute('width', '1440');
     expect(canvas).toHaveAttribute('height', '900');
 

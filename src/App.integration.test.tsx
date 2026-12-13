@@ -567,14 +567,49 @@ describe('complete portfolio integration', () => {
     expect(container.querySelectorAll('#skills article')).toHaveLength(4);
   });
 
-  it('links the opening stills directly to real cases without preloading movies', () => {
+  it('offers both direct playback and case links without preloading movies or strips', () => {
     const { container } = render(<App />);
+    const home = container.querySelector('#home')!;
     for (const id of ['enjitang', 'oes', 'project-04']) {
-      const link = container.querySelector(`#home a[href="#${id}"]`);
-      expect(link?.querySelector('img')).toHaveAttribute('src', expect.stringMatching(/\.webp$/));
+      expect(home.querySelector(`a[href="#${id}"]`)).toBeInTheDocument();
       expect(container.querySelector(`#${id}`)).toBeInTheDocument();
     }
-    expect(container.querySelector('#home video')).toBeNull();
+    expect(home.querySelectorAll('img[src$=".webp"]')).toHaveLength(3);
+    expect(home.querySelectorAll('button[aria-haspopup="dialog"] img')).toHaveLength(2);
+    expect(home.querySelector('video')).toBeNull();
+    expect(home.innerHTML).not.toContain('-strip.webp');
+  });
+
+  it('opens the selected film straight from the intro and returns to the same control', async () => {
+    vi.useFakeTimers();
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /直接进入/, hidden: true }));
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    for (const [name, id] of [['恩济堂品牌短片', 'enjitang'], ['OES 砂锅广告节选', 'oes-excerpt']]) {
+      const button = screen.getByRole('button', { name: `播放${name}`, hidden: true });
+      fireEvent.click(button);
+      const dialog = screen.getByRole('dialog', { hidden: true });
+      expect(dialog.querySelector('video')).toHaveAttribute('src', `/media/selected/${id}.mp4`);
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(button).toHaveFocus();
+    }
+  });
+
+  it('jumps from workflow steps to matching shots in the public edit, clearing the offset on switch', async () => {
+    vi.useFakeTimers();
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /直接进入/, hidden: true }));
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    const workflow = within(document.getElementById('oes-workflow')!);
+    fireEvent.click(workflow.getByRole('button', { name: /AI Video/, hidden: true }));
+    const shot = workflow.getByRole('button', { name: '从 00:18 播放', hidden: true });
+    fireEvent.click(shot);
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    expect(dialog.querySelector('video')).toHaveAttribute('src', '/media/selected/oes-excerpt.mp4#t=18');
+    fireEvent.click(within(dialog).getByRole('button', { name: '下一部', hidden: true }));
+    expect(dialog.querySelector('video')).toHaveAttribute('src', '/media/selected/beauty.mp4');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(shot).toHaveFocus();
   });
 
   it('omits rejected résumé, work-year, and invented performance claims', () => {
