@@ -15,6 +15,9 @@ export interface SelectedFilm {
   process?: readonly { title: string; description: string }[];
 }
 
+// Shared still from the public OES excerpt, at the clay trimming shot.
+export const craftStill = 'media/selected/oes-craft.webp';
+
 export const selectedFilms: readonly SelectedFilm[] = [
   {
     id: 'enjitang', title: 'ENJITANG BRAND FILM', titleZh: '恩济堂品牌合作短片', duration: '00:24',

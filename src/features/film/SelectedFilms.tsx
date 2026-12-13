@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { selectedFilms, type SelectedFilm } from '../../content/selectedFilms';
 import { resolveMediaUrl } from '../../lib/media';
 import { useReducedMotion } from '../../lib/useReducedMotion';
+import { FilmOpening } from './FilmOpening';
 import styles from './SelectedFilms.module.css';
 
 const filmAsset = (film: SelectedFilm, suffix: string) =>
@@ -116,16 +117,7 @@ export function SelectedFilms({ ref }: { ref?: Ref<FilmControls> }) {
 
   return (
     <section id="work" className={styles.section} aria-labelledby="selected-films-title">
-      <div className={styles.heading}>
-        <div>
-          <p className={styles.eyebrow}>SELECTED FILMS / 品牌合作与精选成片</p>
-          <h2 id="selected-films-title">MADE WITH AI.<br /><span>DIRECTED BY ME.</span></h2>
-        </div>
-        <div className={styles.introduction}>
-          <p>从品牌内容策划、拍摄、AI 生成到后期剪辑，独立完成。<br />CONCEPT · PRODUCTION · DELIVERY</p>
-          <a href="#project-04">企业系统项目 / WEB & DEVICE TESTING ↗</a>
-        </div>
-      </div>
+      <FilmOpening reducedMotion={reducedMotion} onPlay={open} />
       <div className={styles.grid}>
         {selectedFilms.map((film, index) => (
           <article key={film.id} className={`${styles.film} ${film.client ? styles.featured : ''}`}

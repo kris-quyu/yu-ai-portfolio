@@ -292,6 +292,30 @@
 .circle, .chineseMask {
   mask-image: linear-gradient(black var(--reveal-limit, var(--reveal-edge)), transparent calc(var(--reveal-limit, var(--reveal-edge)) + 0.65rem));
 }
+
+@keyframes leaveTitle {
+  to { opacity: 0; transform: translateY(-8vh) scale(1.06); }
+}
+
+@keyframes leaveLens {
+  to { opacity: 0; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .intro { view-timeline-name: --intro-exit; }
+    .titleStage, .chineseTitleStage {
+      animation: leaveTitle linear both;
+      animation-timeline: --intro-exit;
+      animation-range: exit 12% exit 42%;
+    }
+    .circle, .chineseMask {
+      animation: leaveLens linear both;
+      animation-timeline: --intro-exit;
+      animation-range: exit 5% exit 20%;
+    }
+  }
+}
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .intro { --reveal-limit: 0%; }
   .intro:active:not(:has(:is(a, button):active)) { --reveal-limit: var(--reveal-edge); }

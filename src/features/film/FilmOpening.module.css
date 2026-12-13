@@ -1,0 +1,146 @@
+.opening {
+  --line-one: 1;
+  --line-two: 1;
+  --details: 1;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  min-height: clamp(29rem, 74svh, 60rem);
+  margin: 0 calc(-1 * var(--page-gutter)) clamp(3rem, 7vw, 7rem);
+  padding: 8rem var(--page-gutter) clamp(2rem, 5vw, 5rem);
+  background: var(--forest);
+}
+
+.shot {
+  position: absolute;
+  z-index: 0;
+  inset: calc(-1 * var(--lift, 0px)) 0 0;
+  width: 100%;
+  height: calc(100% + var(--lift, 0px));
+  container-type: size;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: var(--forest);
+  overflow: hidden;
+  clip-path: var(--crop, none);
+  opacity: var(--blend, 1);
+}
+
+.shot img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 216.15cqh);
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%) var(--camera, scale(1));
+}
+
+.shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--shade, 1);
+  background:
+    linear-gradient(90deg, rgb(3 12 8 / 46%), transparent 75%),
+    linear-gradient(0deg, var(--forest) 0%, rgb(7 22 15 / 62%) 24%, transparent 72%);
+}
+
+.watch {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--lift, 0px) + clamp(1.5rem, 4vw, 4rem));
+  right: var(--page-gutter);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.85rem;
+  gap: 0.7rem;
+  padding: 0.75rem 1.15rem;
+  background: var(--ivory);
+  color: var(--forest);
+  border-radius: 2rem;
+  font-size: 0.875rem;
+  font-weight: 760;
+  opacity: var(--details);
+}
+
+.watch svg { width: 0.95rem; fill: currentColor; }
+.shot:is(:hover, :focus-visible) .watch { background: var(--acid); }
+.shot:focus-visible .watch { outline: 3px solid var(--ivory); outline-offset: 4px; }
+
+/* Keep keyboard focus visible on either side of the shared frame. */
+:global(#home):has(:focus-visible) + :global(#work) .shot,
+.opening:has(:focus-visible) .shot {
+  inset: 0;
+  height: 100%;
+  clip-path: none;
+  opacity: 1;
+}
+
+.opening:has(:focus-visible) .shot img,
+:global(#home):has(:focus-visible) + :global(#work) .shot img {
+  transform: translate(-50%, -50%);
+}
+.opening:has(:focus-visible) .watch { top: 1.5rem; }
+.opening:has(:focus-visible) .shot::after,
+.opening:has(:focus-visible) .watch,
+.opening:has(:focus-visible) .copy > * { opacity: 1; }
+.opening:has(:focus-visible) .copy h2 > span > span { transform: none; }
+
+.copy {
+  position: relative;
+  pointer-events: none;
+  color: var(--ivory);
+}
+
+.eyebrow {
+  color: var(--acid);
+  margin: 0 0 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+  opacity: var(--line-one);
+}
+
+.copy h2 {
+  margin: 0;
+  font-size: clamp(2rem, 7.3vw, 8rem);
+  line-height: 0.96;
+  letter-spacing: -0.07em;
+  font-weight: 850;
+}
+
+.copy h2 > span { display: block; overflow: hidden; }
+.copy h2 > span > span { display: block; transform: translateY(calc((1 - var(--line-one)) * 104%)); }
+.copy h2 > span:last-child > span {
+  color: var(--acid);
+  transform: translateY(calc((1 - var(--line-two)) * 104%));
+}
+
+.description {
+  margin: 1.25rem 0 0;
+  line-height: 1.75;
+  text-wrap: balance;
+  opacity: var(--details);
+  transform: translateY(calc((1 - var(--details)) * 1rem));
+}
+
+.copy a {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--acid);
+  font-size: 0.875rem;
+  text-underline-offset: 0.35rem;
+  opacity: var(--details);
+}
+
+@media (max-width: 720px) {
+  .opening { min-height: clamp(26rem, 68svh, 38rem); }
+  .copy h2 { font-size: 10.3vw; }
+  .eyebrow { letter-spacing: 0.03em; }
+}

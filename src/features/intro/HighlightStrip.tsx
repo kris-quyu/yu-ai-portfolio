@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
+import { craftStill } from '../../content/selectedFilms';
 import { resolveMediaUrl } from '../../lib/media';
 import { FilmFrame, strips, type StripId } from '../film/FilmFrame';
 import styles from './HighlightStrip.module.css';
@@ -45,6 +46,7 @@ function FilmTile({ film, onOpenFilm, reducedMotion }: StripProps & { film: type
   return (
     <div className={styles.tile}>
       <button
+        id={id === 'oes-excerpt' ? 'craft-cover' : undefined}
         className={styles.screen}
         type="button"
         aria-label={`播放${name}${caption}`}
@@ -65,7 +67,7 @@ function FilmTile({ film, onOpenFilm, reducedMotion }: StripProps & { film: type
           else window.location.hash = href;
         }}
       >
-        <img src={resolveMediaUrl(`media/selected/${id}.webp`)} alt="" draggable={false} />
+        <img src={resolveMediaUrl(id === 'oes-excerpt' ? craftStill : `media/selected/${id}.webp`)} alt="" draggable={false} />
         {preview && <FilmFrame id={id} frame={frame} />}
         <span className={styles.time} aria-hidden="true">
           <svg viewBox="0 0 12 12"><path d="M2 0 12 6 2 12Z" /></svg>
